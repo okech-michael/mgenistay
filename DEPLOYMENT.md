@@ -4,13 +4,14 @@ Mgenistay is **not deployed**. This repository contains configuration and code o
 
 ## Vercel project
 
-The root [`vercel.json`](vercel.json) uses Vercel’s current `services` configuration: one `api` service and one `client` service in a single project. Service build, install, and output settings are kept in those service definitions. The root rewrites route `/api/*` to the NestJS service, `/assets/*` to built client assets, and other paths to the client’s `index.html` for React Router navigation. There are no browser-side service bindings; the browser calls the same-origin `/api` path.
+The root [`vercel.json`](vercel.json) uses Vercel’s current `services` configuration: one `api` service and one `client` service in a single project. The project root has the `Other` framework preset because it is a multi-service configuration; the client service itself uses Vite. Service build, install, and output settings are kept in those service definitions. The root rewrites route `/api/*` to the NestJS service, `/assets/*` to built client assets, and other paths to the client’s `index.html` for React Router navigation. There are no browser-side service bindings; the browser calls the same-origin `/api` path.
 
-1. Import `okech-michael/mgenistay` into your Vercel account and use the repository root as the project configuration root.
-2. Confirm that the project uses the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`.
-3. Configure the API service environment variables below for **Preview** and **Production** as appropriate. Do not copy secret values into this repository.
-4. Configure the Stripe webhook endpoint to the deployed same-origin path `/api/payments/webhook`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
-5. Deploy only after the external PostgreSQL database has been migrated and seeded.
+1. Import `okech-michael/mgenistay` into your Vercel account, name the project `mgenistay`, and keep the repository root (`./`) as the project configuration root.
+2. Set the root **Framework Preset** to **Other** if Vercel auto-detects Vite and shows a configuration mismatch. Do not set the root directory to `client`; the root `vercel.json` declares both services and routes between them. The client service is configured to use Vite.
+3. Confirm that the project uses the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`. Do not override these service-specific settings with a single root build/output setting.
+4. Configure the API service environment variables below for **Preview** and **Production** as appropriate. Do not copy secret values into this repository.
+5. Configure the Stripe webhook endpoint to the deployed same-origin path `/api/payments/webhook`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
+6. Deploy only after the external PostgreSQL database has been migrated and seeded.
 
 The API service uses `API_GLOBAL_PREFIX=api` in Vercel so its Nest routes match the `/api/*` public rewrite. Locally, leave the prefix empty.
 
