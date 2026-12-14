@@ -4,7 +4,7 @@
   "services": {
     "api": {
       "root": "api",
-      "runtime": "nodejs24.x",
+      "runtime": "node",
       "entrypoint": "index.ts",
       "installCommand": "npm install && npx prisma generate",
       "buildCommand": "npm run build"

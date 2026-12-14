@@ -8,7 +8,7 @@ The root [`vercel.json`](vercel.json) uses Vercel’s current `services` configu
 
 1. Import `okech-michael/mgenistay` into your Vercel account, name the project `mgenistay`, and keep the repository root (`./`) as the project configuration root.
 2. Set the root **Framework Preset** to **Other** if Vercel auto-detects Vite and shows a configuration mismatch. Do not set the root directory to `client`; the root `vercel.json` declares both services and routes between them. The client service is configured to use Vite.
-3. Confirm that the project uses the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`. Do not override these service-specific settings with a single root build/output setting.
+3. In the Vercel project settings, select Node.js 24.x for the project runtime. In `vercel.json`, the API service's `"runtime": "node"` selects Vercel's Node backend builder; it is not the Node.js version selector. Confirm that the project uses the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`. Do not override these service-specific settings with a single root build/output setting.
 4. Configure the API service environment variables below for **Preview** and **Production** as appropriate. Do not copy secret values into this repository.
 5. Configure the Stripe webhook endpoint to the deployed same-origin path `/api/payments/webhook`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
 6. Deploy only after the external PostgreSQL database has been migrated and seeded.
@@ -68,6 +68,7 @@ Mgenistay does not implement escrow, recurring rent collection, or owner payouts
 ## Troubleshooting
 
 - **API routes return 404:** confirm `API_GLOBAL_PREFIX=api`, the `api` service entrypoint, and that root rewrites are unchanged.
+- **Vercel reports `INVALID_RUNTIME`:** the API service must use `"runtime": "node"`; the Node.js version (24.x) is selected separately in project settings.
 - **Database connection fails:** verify `DATABASE_URL`, network access, TLS settings, and that migrations completed.
 - **Prisma Client missing:** rerun the API install command `npm install && npx prisma generate`; inspect the API service build log.
 - **No homes appear:** run the migration and seed against the same database used by the API.

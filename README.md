@@ -21,7 +21,7 @@ Mgenistay is an original housing platform for people settling into a new area. I
 - NestJS 11, class-validator, JWT, bcryptjs, Stripe SDK
 - PostgreSQL, Prisma 6
 - Jest and Supertest
-- Node.js 20.19.0 for local development (`.nvmrc`); the Vercel API service is configured for Node.js 24.
+- Node.js 20.19.0 for local development (`.nvmrc`); the Vercel API service uses the `node` runtime, with Node.js 24.x selected separately in project settings.
 
 ## Run locally
 
