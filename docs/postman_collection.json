@@ -1,0 +1,193 @@
+{
+  "info": {
+    "_postman_id": "8b9519b2-6f43-4dd5-8815-0ed5bbf0d7b3",
+    "name": "Mgenistay API",
+    "description": "REST requests for the implemented Mgenistay API. Local base URL uses an empty prefix; for Vercel, change baseUrl to the deployed origin plus /api. Set test values and credentials yourself.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "" },
+    { "key": "propertyId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "webhookSignature", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register renter",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().accessToken);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Renter\",\n  \"email\": \"renter@example.test\",\n  \"password\": \"replace-with-a-private-password\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Sign in",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().accessToken);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"renter@example.test\",\n  \"password\": \"replace-with-a-private-password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "My profile",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Become an owner",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/owner-onboarding" }
+        }
+      ]
+    },
+    {
+      "name": "Public homes",
+      "item": [
+        {
+          "name": "Search homes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/properties?location=Kilimani&minRent=30000&maxRent=100000&bedrooms=1&furnished=true&page=1&limit=12" }
+        },
+        {
+          "name": "Home details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/properties/{{propertyId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Saved homes",
+      "item": [
+        {
+          "name": "List saved homes",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/saved" }
+        },
+        {
+          "name": "Save a home",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/saved/{{propertyId}}" }
+        },
+        {
+          "name": "Remove a saved home",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/saved/{{propertyId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Renter requests and payments",
+      "item": [
+        {
+          "name": "Request a viewing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Hello, I am interested in learning more about this home.\",\n  \"requestedMoveIn\": \"2027-02-01T00:00:00.000Z\"\n}" },
+            "url": "{{baseUrl}}/properties/{{propertyId}}/requests"
+          }
+        },
+        {
+          "name": "My requests and payment history",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/requests/mine" }
+        },
+        {
+          "name": "Create deposit Checkout session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"purpose\": \"DEPOSIT\"\n}" },
+            "url": "{{baseUrl}}/payments/{{bookingId}}/checkout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Owner listings",
+      "item": [
+        {
+          "name": "List my homes",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/owner/properties" }
+        },
+        {
+          "name": "Create a draft listing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Bright apartment near local shops\",\n  \"description\": \"A welcoming, practical home with a bright living room and convenient access to nearby essentials.\",\n  \"address\": \"Example Road\",\n  \"area\": \"Kilimani\",\n  \"city\": \"Nairobi\",\n  \"monthlyRent\": 65000,\n  \"depositAmount\": 65000,\n  \"bedrooms\": 2,\n  \"bathrooms\": 1,\n  \"furnished\": true,\n  \"petsAllowed\": false,\n  \"availableFrom\": \"2027-02-01T00:00:00.000Z\",\n  \"amenities\": [\"Balcony\", \"Secure entry\"],\n  \"images\": [{ \"url\": \"https://example.test/home.jpg\", \"alt\": \"Sample home interior\" }]\n}" },
+            "url": "{{baseUrl}}/owner/properties"
+          }
+        },
+        {
+          "name": "Update and publish a listing",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PUBLISHED\"\n}" },
+            "url": "{{baseUrl}}/owner/properties/{{propertyId}}"
+          }
+        },
+        {
+          "name": "Remove a listing without booking history",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/owner/properties/{{propertyId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Owner requests and payments",
+      "item": [
+        {
+          "name": "Incoming requests",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/owner/requests" }
+        },
+        {
+          "name": "Accept a request",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"ACCEPTED\"\n}" },
+            "url": "{{baseUrl}}/owner/requests/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Decline a request",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"DECLINED\"\n}" },
+            "url": "{{baseUrl}}/owner/requests/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Owner payment records",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/owner/payments" }
+        }
+      ]
+    },
+    {
+      "name": "Stripe webhook",
+      "item": [
+        {
+          "name": "Signed Stripe event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Stripe-Signature", "value": "{{webhookSignature}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/payments/webhook",
+            "description": "A valid Stripe-Signature must be generated by Stripe or Stripe CLI for the exact raw body. An arbitrary signature is intentionally rejected."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RENTER
+  OWNER
+}
+
+enum PropertyStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  PAYMENT_PENDING
+  CONFIRMED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentPurpose {
+  DEPOSIT
+  FIRST_MONTH
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  role         Role          @default(RENTER)
+  phone        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  properties   Property[]    @relation("PropertyOwner")
+  saved        SavedListing[]
+  renterBookings Booking[]   @relation("BookingRenter")
+
+  @@index([role])
+}
+
+model Property {
+  id                String         @id @default(cuid())
+  ownerId           String
+  title             String
+  description       String
+  address           String
+  area              String
+  city              String
+  monthlyRent       Int
+  depositAmount     Int
+  bedrooms          Int
+  bathrooms         Int
+  furnished         Boolean        @default(false)
+  petsAllowed       Boolean        @default(false)
+  availableFrom     DateTime
+  amenities         String[]
+  status            PropertyStatus @default(DRAFT)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  owner             User           @relation("PropertyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  images            PropertyImage[]
+  savedBy           SavedListing[]
+  bookings          Booking[]
+
+  @@index([status, city, area])
+  @@index([monthlyRent, bedrooms])
+  @@index([availableFrom])
+  @@index([ownerId, status])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  url        String
+  alt        String
+  sortOrder  Int      @default(0)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, sortOrder])
+}
+
+model SavedListing {
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+  @@index([userId, createdAt])
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  propertyId     String
+  renterId       String
+  message        String
+  requestedMoveIn DateTime
+  status         BookingStatus @default(REQUESTED)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  property       Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  renter         User          @relation("BookingRenter", fields: [renterId], references: [id], onDelete: Cascade)
+  payments       Payment[]
+
+  @@index([propertyId, status, createdAt])
+  @@index([renterId, createdAt])
+}
+
+model Payment {
+  id                     String         @id @default(cuid())
+  bookingId              String
+  amount                 Int
+  currency               String         @default("kes")
+  purpose                PaymentPurpose
+  status                 PaymentStatus  @default(PENDING)
+  stripeCheckoutSessionId String?        @unique
+  stripePaymentIntentId  String?        @unique
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  booking                Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, status])
+  @@index([createdAt])
+}
+
+model WebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+}

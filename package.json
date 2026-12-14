@@ -1,0 +1,17 @@
+{
+  "name": "mgenistay",
+  "private": true,
+  "workspaces": [
+    "api",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace client",
+    "dev:api": "npm run start:dev --workspace api",
+    "build": "npm run build --workspace api && npm run build --workspace client",
+    "test": "npm test --workspace api"
+  }
+}

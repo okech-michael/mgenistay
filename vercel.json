@@ -1,0 +1,49 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": "api",
+      "runtime": "nodejs24.x",
+      "entrypoint": "index.ts",
+      "installCommand": "npm install && npx prisma generate",
+      "buildCommand": "npm run build"
+    },
+    "client": {
+      "root": "client",
+      "framework": "vite",
+      "installCommand": "npm install",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": {
+        "service": "client",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/api/:path*",
+      "destination": {
+        "service": "api",
+        "path": "/api/:path*"
+      }
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": {
+        "service": "client",
+        "path": "/assets/:path*"
+      }
+    },
+    {
+      "source": "/:path*",
+      "destination": {
+        "service": "client",
+        "path": "/index.html"
+      }
+    }
+  ]
+}
