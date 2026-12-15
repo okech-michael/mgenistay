@@ -6,12 +6,15 @@ Mgenistay is **not deployed**. This repository contains configuration and code o
 
 The root [`vercel.json`](vercel.json) uses Vercel’s current `services` configuration: one `api` service and one `client` service in a single project. The project root has the `Other` framework preset because it is a multi-service configuration; the client service itself uses Vite. Service build, install, and output settings are kept in those service definitions. The root rewrites route `/api/*` to the NestJS service, `/assets/*` to built client assets, and other paths to the client’s `index.html` for React Router navigation. There are no browser-side service bindings; the browser calls the same-origin `/api` path.
 
-1. Import `okech-michael/mgenistay` into your Vercel account, name the project `mgenistay`, and keep the repository root (`./`) as the project configuration root.
+Use **one Vercel project** for both services. If the client is already deployed, update that existing Vercel project; do not create a second project for the API.
+
+1. In the existing project's **Settings → Build and Deployment → Root Directory**, set the root to the repository root (`./`). This setting is the project configuration root; it must not be `client` or `api`. The service roots are already set separately in the root `vercel.json`.
 2. Set the root **Framework Preset** to **Other** if Vercel auto-detects Vite and shows a configuration mismatch. Do not set the root directory to `client`; the root `vercel.json` declares both services and routes between them. The client service is configured to use Vite.
-3. In the Vercel project settings, select Node.js 24.x for the project runtime. In `vercel.json`, the API service's `"runtime": "node"` selects Vercel's Node backend builder; it is not the Node.js version selector. Confirm that the project uses the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`. Do not override these service-specific settings with a single root build/output setting.
-4. Configure the API service environment variables below for **Preview** and **Production** as appropriate. Do not copy secret values into this repository.
-5. Configure the Stripe webhook endpoint to the deployed same-origin path `/api/payments/webhook`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
-6. Deploy only after the external PostgreSQL database has been migrated and seeded.
+3. Clear any project-level **Build Command** and **Output Directory** overrides so Vercel uses the service-specific settings in the committed root `vercel.json`. The API service install command runs `npm install && npx prisma generate`; its build runs `npm run build`. The client service installs, builds with Vite, and publishes `dist`.
+4. In the Vercel project settings, select Node.js 24.x for the project runtime. In `vercel.json`, the API service's `"runtime": "node"` selects Vercel's Node backend builder; it is not the Node.js version selector. Confirm that the project uses the committed root `vercel.json`.
+5. Configure the API service environment variables below for **Preview** and **Production** as appropriate. Do not copy secret values into this repository.
+6. Configure the Stripe webhook endpoint to the deployed same-origin path `/api/payments/webhook`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
+7. Deploy only after the external PostgreSQL database has been migrated and seeded.
 
 The API service uses `API_GLOBAL_PREFIX=api` in Vercel so its Nest routes match the `/api/*` public rewrite. Locally, leave the prefix empty.
 
@@ -69,6 +72,7 @@ Mgenistay does not implement escrow, recurring rent collection, or owner payouts
 
 - **API routes return 404:** confirm `API_GLOBAL_PREFIX=api`, the `api` service entrypoint, and that root rewrites are unchanged.
 - **Vercel reports `INVALID_RUNTIME`:** the API service must use `"runtime": "node"`; the Node.js version (24.x) is selected separately in project settings.
+- **Vercel reports `STATIC_BUILD_NO_OUT_DIR` for `public`:** the deployment is not using the repository-root multi-service configuration. In the existing Vercel project, set **Root Directory** to `./`, choose **Other**, clear root build/output overrides, and redeploy. Do not set the project root to `api`; that makes Vercel build the Nest package as a standalone static project instead of building both configured services.
 - **Database connection fails:** verify `DATABASE_URL`, network access, TLS settings, and that migrations completed.
 - **Prisma Client missing:** rerun the API install command `npm install && npx prisma generate`; inspect the API service build log.
 - **No homes appear:** run the migration and seed against the same database used by the API.
