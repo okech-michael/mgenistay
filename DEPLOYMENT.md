@@ -75,7 +75,7 @@ Mgenistay does not implement escrow, recurring rent collection, or owner payouts
 - **Vercel reports `STATIC_BUILD_NO_OUT_DIR` for `public`:** the deployment is not using the repository-root multi-service configuration. In the existing Vercel project, set **Root Directory** to `./`, choose **Other**, clear root build/output overrides, and redeploy. Do not set the project root to `api`; that makes Vercel build the Nest package as a standalone static project instead of building both configured services.
 - **Database connection fails:** verify `DATABASE_URL`, network access, TLS settings, and that migrations completed.
 - **Prisma Client missing:** rerun the API install command `npm install && npx prisma generate`; inspect the API service build log.
-- **Runtime reports `Cannot find module '@prisma/client'`:** redeploy with the API workspace build script, which runs `prisma generate` before `nest build`. Confirm the API service install/build commands from the root `vercel.json` are in use.
+- **Runtime reports `Cannot find module '@prisma/client'`:** confirm the API workspace build runs `prisma generate` before `nest build` and that the API service install/build commands from the root `vercel.json` are in use. The API function explicitly includes Prisma Client and its generated runtime files in the serverless bundle.
 - **No homes appear:** run the migration and seed against the same database used by the API.
 - **Checkout unavailable:** provide Stripe test keys. This is an explicit disabled state, not a local fake-payment success.
 - **Webhook signature fails:** use the endpoint-specific `whsec_...` secret and ensure the request reaches the API with its raw body intact.
