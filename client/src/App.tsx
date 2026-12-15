@@ -231,7 +231,6 @@ function HomePage({ savedIds, onToggleSaved }: { savedIds: string[]; onToggleSav
       <section className="hero">
         <div className="hero-photo" aria-hidden="true" />
         <div className="hero-content">
-          <div className="eyebrow eyebrow-light"><Sparkles size={14} /> A softer landing starts here</div>
           <h1>New city.<br /><span>Your kind of home.</span></h1>
           <p>Find a place that feels right, with the details you need to make a confident move.</p>
           <form className="search-panel" onSubmit={submitSearch}>
