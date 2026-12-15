@@ -303,7 +303,7 @@ function HomePage({ savedIds, onToggleSaved }: { savedIds: string[]; onToggleSav
             <Step number="02" icon={<MessageCircle size={18} />} title="Get to know the place" text="Ask the owner a question or request a viewing. No pressure." />
             <Step number="03" icon={<KeyRound size={18} />} title="Move forward clearly" text="See the agreed payment before checkout. Confirmation comes only after payment clears." />
           </div>
-          <div className="sdg-card"><span><Sprout size={20} /></span><div><strong>Good homes build good cities.</strong><p>We’re here to support inclusive, sustainable communities—one neighbourly start at a time.</p><small>OUR NORTH STAR · UN SDG 11</small></div></div>
+          <div className="sdg-card"><span><Sprout size={20} /></span><div><strong>Good homes build good cities.</strong><p>We’re here to support inclusive, sustainable communities—one neighbourly start at a time.</p></div></div>
         </div>
       </section>
     </main>
@@ -720,5 +720,36 @@ function NotFoundPage() {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="content-wrap footer-inner"><Link className="brand footer-brand" to="/"><span className="brand-mark"><House size={17} strokeWidth={2.5} /></span><span>mgeni<span className="brand-accent">stay</span></span></Link><p>Find a place. Find your footing.</p><div className="footer-links"><Link to="/">Explore homes</Link><Link to="/saved">Saved homes</Link><Link to="/register">Join Mgenistay</Link></div><small>Made for welcoming moves · Advancing UN SDG 11</small></div></footer>;
+  return (
+    <footer className="site-footer">
+      <div className="content-wrap footer-inner">
+        <div className="footer-main">
+          <div className="footer-about">
+            <Link className="brand footer-brand" to="/">
+              <span className="brand-mark"><House size={17} strokeWidth={2.5} /></span>
+              <span>mgeni<span className="brand-accent">stay</span></span>
+            </Link>
+            <p>Find a place. Find your footing.</p>
+            <span>Thoughtful moves, stronger communities.</span>
+          </div>
+          <nav className="footer-column" aria-label="Explore">
+            <h2>Explore</h2>
+            <Link to="/">Find a home</Link>
+            <Link to="/saved">Saved homes</Link>
+            <Link to="/#how-it-works">How it works</Link>
+          </nav>
+          <nav className="footer-column" aria-label="Your account">
+            <h2>Your account</h2>
+            <Link to="/register">Create an account</Link>
+            <Link to="/login">Sign in</Link>
+            <Link to="/owner">List a home</Link>
+          </nav>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Mgenistay</span>
+          <span>Made for welcoming moves · Advancing UN SDG 11</span>
+        </div>
+      </div>
+    </footer>
+  );
 }
