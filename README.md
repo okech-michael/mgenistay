@@ -73,6 +73,10 @@ Genuine screenshots of the local seeded UI are captured from the running app; th
 
 ![Mgenistay home details and costs](docs/screenshots/property-detail.png)
 
+## Submission report
+
+See [`CAPSTONE_REPORT.md`](CAPSTONE_REPORT.md) for the full project report, including problem definition, SDG alignment, system architecture, data model, security, testing evidence, limitations and individual contribution.
+
 ## Deployment
 
 Deployment has **not** been performed. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the Vercel service setup, PostgreSQL migration/seed steps, and Stripe test-mode configuration. Database credentials, JWT signing key, Stripe test keys, a Stripe webhook secret, and Vercel account access must be supplied by the deployer.
